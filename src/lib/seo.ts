@@ -3,15 +3,15 @@ export const siteConfig = {
   domain: "https://operantscale.com",
   email: "sabeeh@operantscale.com",
   ogImage: "/og-image.svg",
-  ogImageAlt: "OperantScale websites and inquiry workflows for auto-detailing businesses",
+  ogImageAlt: "OperantScale lead recovery and booking systems for auto detailers",
   social: {
     instagram: "https://www.instagram.com/operantscale/",
   },
 } as const;
 
-export const defaultPageTitle = `${siteConfig.companyName} | Detailing Websites & Inquiry Workflows`;
+export const defaultPageTitle = `${siteConfig.companyName} | Lead Recovery & Booking for Auto Detailers`;
 export const defaultPageDescription =
-  "Professional websites and practical inquiry workflows for independent auto detailing businesses.";
+  "OperantScale sets up and runs a lead recovery and booking system for independent auto detailers: instant replies, answered questions, follow-ups and booked jobs.";
 
 export function getCanonicalUrl(path = "/") {
   return new URL(path, siteConfig.domain).toString();

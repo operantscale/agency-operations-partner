@@ -16,6 +16,19 @@ export const discoverySchema = z.object({
     .min(2, "Please enter your shop name")
     .max(150, "Shop name is too long"),
   role: z.string().trim().max(100, "Role is too long").optional().or(z.literal("")),
+  phone: z
+    .string()
+    .trim()
+    .max(40, "Phone number is too long")
+    .refine((value) => !value || /^[+()\d\s.-]{7,}$/.test(value), "Enter a valid phone number")
+    .optional()
+    .or(z.literal("")),
+  mainChallenge: z
+    .string()
+    .trim()
+    .max(120, "Please choose a shorter option")
+    .optional()
+    .or(z.literal("")),
   shopWebsite: z
     .string()
     .trim()
@@ -56,6 +69,8 @@ export type DiscoverySubmissionResult = { ok: true; emailDeliverySucceeded: bool
 
 function buildAdditionalContext(data: DiscoveryInput): string {
   const entries = [
+    data.phone ? `Phone: ${data.phone}` : undefined,
+    data.mainChallenge ? `Biggest challenge: ${data.mainChallenge}` : undefined,
     data.packageInterest ? `Package interest: ${data.packageInterest}` : undefined,
     data.servicesAndArea ? `Services and service area: ${data.servicesAndArea}` : undefined,
     data.additionalContext ? `Additional context: ${data.additionalContext}` : undefined,
@@ -162,7 +177,9 @@ export const submitDiscoveryRequest = createServerFn({ method: "POST" })
       } satisfies DiscoverySubmissionResult;
     } catch (error) {
       console.error("Discovery submission failed:", error);
-      if (error instanceof Error) throw error;
+      // Never expose configuration details (such as missing variable names) to visitors.
+      if (error instanceof Error && !error.message.startsWith("Missing required environment"))
+        throw error;
       throw new Error("We couldn't submit your request. Please try again.");
     }
   });

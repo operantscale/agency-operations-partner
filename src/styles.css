@@ -211,6 +211,132 @@
   transform: translateX(3px);
 }
 
+/* ---------- Motion layer ---------- */
+
+/* Hero headline lines rise out of a mask on first paint. */
+.line-reveal > span {
+  animation: line-up 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes line-up {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Inquiry ticker: slow, pauses when the visitor hovers to read. */
+.ticker-mask {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.ticker-track {
+  animation: ticker 60s linear infinite;
+}
+.ticker-reverse {
+  animation-direction: reverse;
+  animation-duration: 70s;
+}
+.ticker-mask:hover .ticker-track {
+  animation-play-state: paused;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* A short pulse travelling along each line of the signal-flow diagram. */
+.signal-pulse {
+  stroke-dasharray: 9 91;
+  stroke-dashoffset: 100;
+  animation: signal 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes signal {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.hub-ring {
+  animation: hub 2.6s ease-out infinite;
+}
+@keyframes hub {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+}
+
+/* Pulse running along the five-step path toward "Book". */
+.path-pulse {
+  background: linear-gradient(90deg, transparent, var(--ink-accent));
+  animation: path-run 3.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes path-run {
+  0% {
+    left: -6rem;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(80% - 5rem);
+    opacity: 0;
+  }
+}
+
+/* Pointer-following light inside capability cards. */
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    260px circle at var(--x, 50%) var(--y, 50%),
+    color-mix(in oklab, var(--accent) 8%, transparent),
+    transparent 70%
+  );
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .signal-pulse,
+  .hub-ring,
+  .path-pulse {
+    animation: none !important;
+  }
+  .path-pulse,
+  .signal-pulse,
+  .hub-ring {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

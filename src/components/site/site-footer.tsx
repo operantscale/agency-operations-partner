@@ -14,34 +14,23 @@ export function SiteFooter() {
               <Logo />
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-6 text-muted-foreground">
-              Websites and practical inquiry workflows for independent detailing businesses.
+              Lead recovery and booking systems for independent auto detailing businesses.
             </p>
           </div>
-          <nav aria-label="Solutions" className="flex flex-col items-start gap-3 text-sm">
-            <span className="eyebrow mb-1">Solutions</span>
-            <Link
-              to="/"
-              hash="professional-website"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              Professional Detailing Website
+          <nav aria-label="System" className="flex flex-col items-start gap-3 text-sm">
+            <span className="eyebrow mb-1">The system</span>
+            <Link to="/" hash="system" className="text-muted-foreground hover:text-foreground">
+              Lead Recovery &amp; Booking System
             </Link>
             <Link
               to="/"
-              hash="website-dashboard"
+              hash="capabilities"
               className="text-muted-foreground hover:text-foreground"
             >
-              Website & Inquiry Management
+              Capabilities
             </Link>
-            <Link
-              to="/"
-              hash="complete-system"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              Booking & Customer Retention
-            </Link>
-            <Link to="/" hash="solutions" className="text-muted-foreground hover:text-foreground">
-              Engagement
+            <Link to="/" hash="dashboard" className="text-muted-foreground hover:text-foreground">
+              Dashboard
             </Link>
           </nav>
           <nav aria-label="Explore" className="flex flex-col items-start gap-3 text-sm">
@@ -53,11 +42,11 @@ export function SiteFooter() {
             >
               How It Works
             </Link>
-            <Link to="/" hash="demo" className="text-muted-foreground hover:text-foreground">
-              Product Demo
+            <Link to="/" hash="walkthrough" className="text-muted-foreground hover:text-foreground">
+              Product Walkthrough
             </Link>
-            <Link to="/" hash="our-work" className="text-muted-foreground hover:text-foreground">
-              Our Work
+            <Link to="/" hash="why" className="text-muted-foreground hover:text-foreground">
+              Why OperantScale
             </Link>
             <Link to="/" hash="faq" className="text-muted-foreground hover:text-foreground">
               FAQ
@@ -86,11 +75,11 @@ export function SiteFooter() {
             <Link
               to="/contact"
               onClick={() =>
-                trackEvent("cta_click", { cta_name: "free_website_preview", location: "footer" })
+                trackEvent("cta_click", { cta_name: "book_free_demo", location: "footer" })
               }
               className="mt-2 inline-flex items-center gap-2 font-medium text-primary hover:text-accent"
             >
-              Request a Free Website Preview <ArrowUpRight className="size-4" />
+              Book a Free Demo <ArrowUpRight className="size-4" />
             </Link>
           </div>
         </div>

@@ -26,6 +26,14 @@ import { HeroEntrance, Reveal } from "@/components/site/reveal";
 import { ControlRoom } from "@/components/site/control-room";
 import { Workflow } from "@/components/site/workflow";
 import { DemoVideo } from "@/components/site/demo-video";
+import {
+  InquiryTicker,
+  LineReveal,
+  PathPulse,
+  ScrollTilt,
+  SignalFlow,
+  Spotlight,
+} from "@/components/site/motion";
 import { trackEvent } from "@/lib/analytics";
 import {
   defaultPageDescription,
@@ -326,11 +334,9 @@ function HomePage() {
                   </span>
                 </div>
               </HeroEntrance>
-              <HeroEntrance delay={0.08}>
-                <h1 className="mt-7 max-w-[13ch] text-[clamp(2.75rem,5.6vw,5.4rem)] leading-[0.97] font-medium tracking-[-0.055em]">
-                  Answer every inquiry. Book more detailing jobs.
-                </h1>
-              </HeroEntrance>
+              <h1 className="mt-7 text-[clamp(2.75rem,5.6vw,5.4rem)] leading-[0.97] font-medium tracking-[-0.055em]">
+                <LineReveal lines={["Answer every", "inquiry.", "Book more", "detailing jobs."]} />
+              </h1>
               <HeroEntrance delay={0.16}>
                 <p className="mt-7 max-w-[36rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
                   OperantScale sets up and runs a Lead Recovery &amp; Booking System for independent
@@ -373,6 +379,8 @@ function HomePage() {
           </div>
         </section>
 
+        <InquiryTicker />
+
         {/* Problems */}
         <section id="problem" className="scroll-mt-20 border-y border-border bg-surface">
           <div className="page-container section-space">
@@ -384,8 +392,8 @@ function HomePage() {
               />
             </Reveal>
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {PROBLEMS.map((problem, index) => (
-                <Reveal key={problem.title} delay={index * 0.06} className="h-full">
+              {PROBLEMS.map((problem) => (
+                <div key={problem.title} className="h-full">
                   <article className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-[0_16px_34px_-30px_rgba(19,30,49,0.42)]">
                     <span className="font-mono text-[1.35rem] tracking-[-0.02em]">
                       {problem.when}
@@ -393,7 +401,7 @@ function HomePage() {
                     <h3 className="mt-6 text-lg font-medium">{problem.title}</h3>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">{problem.body}</p>
                   </article>
-                </Reveal>
+                </div>
               ))}
             </div>
           </div>
@@ -420,34 +428,8 @@ function HomePage() {
                 </div>
               </div>
             </Reveal>
-            <Reveal delay={0.08}>
-              <div className="mt-14 grid overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-3 md:gap-px">
-                {[
-                  [
-                    "Answered",
-                    "Every call, text, form and DM gets a first reply, even at night and mid-job.",
-                  ],
-                  [
-                    "Recovered",
-                    "Missed calls and quiet quotes get a second chance instead of disappearing.",
-                  ],
-                  [
-                    "Booked",
-                    "Customers pick a real open slot, and the job lands on your calendar.",
-                  ],
-                ].map(([title, body], index) => (
-                  <div
-                    key={title}
-                    className={`bg-card p-7 sm:p-8 ${index > 0 ? "border-t border-border md:border-t-0" : ""}`}
-                  >
-                    <span className="font-mono text-xs tracking-[0.14em] text-accent uppercase">
-                      0{index + 1}
-                    </span>
-                    <h3 className="mt-5 text-2xl font-medium tracking-tight">{title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{body}</p>
-                  </div>
-                ))}
-              </div>
+            <Reveal delay={0.08} className="mt-14">
+              <SignalFlow />
             </Reveal>
           </div>
         </section>
@@ -480,10 +462,10 @@ function HomePage() {
               />
             </Reveal>
             <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
-              {CAPABILITIES.map(({ icon: Icon, title, body }, index) => (
-                <Reveal key={title} delay={(index % 4) * 0.05} className="h-full">
-                  <div className="group h-full bg-card p-4 transition-colors duration-300 hover:bg-surface sm:p-7">
-                    <span className="inline-flex size-10 items-center justify-center rounded-full border border-border text-accent transition-colors duration-300 group-hover:border-accent">
+              {CAPABILITIES.map(({ icon: Icon, title, body }) => (
+                <Spotlight key={title} className="group h-full overflow-hidden bg-card">
+                  <div className="relative h-full p-4 transition-colors duration-300 sm:p-7">
+                    <span className="inline-flex size-10 items-center justify-center rounded-full border border-border text-accent transition-[border-color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:border-accent">
                       <Icon className="size-[1.1rem]" aria-hidden="true" />
                     </span>
                     <h3 className="mt-5 text-[0.95rem] leading-snug font-medium sm:mt-6 sm:text-base">
@@ -491,7 +473,7 @@ function HomePage() {
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">{body}</p>
                   </div>
-                </Reveal>
+                </Spotlight>
               ))}
             </div>
           </div>
@@ -507,8 +489,8 @@ function HomePage() {
                 body="The demo workspace below uses sample data. Your setup is configured around your services, tools and the way you work."
               />
             </Reveal>
-            <Reveal delay={0.08}>
-              <div className="mt-10 overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-[0_20px_52px_-38px_rgba(11,37,69,0.32)]">
+            <ScrollTilt className="mt-10">
+              <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-[0_40px_80px_-50px_rgba(11,37,69,0.45)]">
                 <div
                   className="flex gap-2 overflow-x-auto border-b border-border p-3 sm:px-5 sm:py-4"
                   role="tablist"
@@ -585,7 +567,7 @@ function HomePage() {
                   </div>
                 </div>
               </div>
-            </Reveal>
+            </ScrollTilt>
           </div>
         </section>
 
@@ -617,13 +599,13 @@ function HomePage() {
               />
             </Reveal>
             <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-              {DIFFERENCES.map((item, index) => (
-                <Reveal key={item.title} delay={index * 0.06}>
+              {DIFFERENCES.map((item) => (
+                <div key={item.title}>
                   <div className="border-t border-ink-border pt-6">
                     <h3 className="text-lg font-medium">{item.title}</h3>
                     <p className="mt-3 text-sm leading-6 text-ink-muted">{item.body}</p>
                   </div>
-                </Reveal>
+                </div>
               ))}
             </div>
             <Reveal delay={0.1}>
@@ -709,7 +691,10 @@ function HomePage() {
           <div className="page-container py-20 sm:py-28">
             <Reveal>
               <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-                <div>
+                <div className="w-full lg:max-w-3xl">
+                  <div className="mb-12 max-w-xl">
+                    <PathPulse dark />
+                  </div>
                   <p className="eyebrow text-ink-accent">Free demo</p>
                   <h2 className="mt-5 max-w-[14ch] text-[clamp(2.4rem,5vw,4.5rem)] leading-[1] font-medium tracking-[-0.05em]">
                     See it answer, follow up and book.

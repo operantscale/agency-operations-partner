@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./logo";
+import { ScrollProgress } from "./motion";
 import { trackEvent } from "@/lib/analytics";
 
 const NAV = [
@@ -80,6 +81,7 @@ export function SiteHeader() {
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${scrolled || open ? "border-border bg-background/95 shadow-[0_8px_30px_-24px_rgba(11,37,69,0.5)] backdrop-blur-md" : "border-transparent bg-background/80 backdrop-blur-sm"}`}
     >
+      {pathname === "/" && <ScrollProgress />}
       <div className="page-container flex h-[4.5rem] items-center justify-between">
         <Link to="/" aria-label="OperantScale home" onClick={() => setOpen(false)}>
           <Logo />

@@ -1,162 +1,252 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 type Lead = { id: string; who: string; what: string };
-type Column = { name: string; leads: Lead[] };
+type Message = { id: string; from: "customer" | "business" | "system"; text: string; at: number };
 
-const THREAD = [
+const STEPS = ["Respond", "Answer", "Qualify", "Follow up", "Book"] as const;
+const LAST_TICK = STEPS.length; // ticks 1..5 light the five steps
+const TICK_MS = 1900;
+const HOLD_MS = 4200;
+
+// Each message appears once the loop reaches its tick.
+const MESSAGES: Message[] = [
+  { id: "m1", from: "system", text: "Missed call · 8:12 PM", at: 0 },
   {
-    from: "customer",
-    text: "Hi, how much for a full detail on a 2021 Tahoe? Two dogs, lots of hair.",
-  },
-  {
+    id: "m2",
     from: "business",
-    text: "Thanks for reaching out to Northside! Pet hair is quoted by condition. Could you send a photo of the back seat? I'll send your price right after.",
+    text: "Sorry we missed you! What vehicle and service are you looking for?",
+    at: 1,
   },
-  { from: "customer", text: "Sent. Saturday morning works best." },
+  { id: "m3", from: "customer", text: "Full detail on a 2021 Tahoe. Do you need water?", at: 2 },
   {
+    id: "m4",
     from: "business",
-    text: "You're booked for Saturday at 9:00 AM. We'll text a reminder Friday evening.",
+    text: "We bring water, just need an outlet. Could you send a photo of the back seat?",
+    at: 2,
   },
-] as const;
+  { id: "m5", from: "customer", text: "Here you go. Two dogs, lots of hair.", at: 3 },
+  { id: "m6", from: "system", text: "Next day · 10:00 AM", at: 4 },
+  { id: "m7", from: "business", text: "Your quote is ready. Want Saturday at 9:00?", at: 4 },
+  { id: "m8", from: "customer", text: "Yes please!", at: 5 },
+  {
+    id: "m9",
+    from: "business",
+    text: "You're booked for Saturday at 9:00 AM. Reminder Friday evening.",
+    at: 5,
+  },
+];
 
-const JEN: Lead = { id: "jen", who: "Jen · Tahoe", what: "Full detail, pet hair" };
-
-function columnsFor(stage: number): Column[] {
-  const base: Column[] = [
-    {
-      name: "New",
-      leads: [{ id: "maria", who: "Maria · Model Y", what: "Ceramic quote" }],
-    },
-    {
-      name: "In progress",
-      leads: [{ id: "dev", who: "Dev · F-150", what: "Quote sent Tue" }],
-    },
+function columnsFor(tick: number) {
+  const jen: Lead = {
+    id: "jen",
+    who: "Jen · Tahoe",
+    what: tick >= LAST_TICK ? "Sat 9:00 AM" : tick >= 3 ? "Full detail, pet hair" : "Missed call",
+  };
+  const columns: Array<{ name: string; leads: Lead[] }> = [
+    { name: "New", leads: [{ id: "maria", who: "Maria · Model Y", what: "Ceramic quote" }] },
+    { name: "In progress", leads: [{ id: "dev", who: "Dev · F-150", what: "Quote sent Tue" }] },
     { name: "Booked", leads: [{ id: "ali", who: "Ali · Camry", what: "Mon 1:00 PM" }] },
   ];
-  // stage: 0 = text arrives, 1-2 = conversation under way, 3 = booked
-  const target = base[stage === 0 ? 0 : stage < 3 ? 1 : 2]!;
-  const lead = stage === 3 ? { ...JEN, what: "Sat 9:00 AM" } : JEN;
-  target.leads = [lead, ...target.leads];
-  return base;
+  const column = tick <= 1 ? 0 : tick < LAST_TICK ? 1 : 2;
+  columns[column]!.leads.unshift(jen);
+  return columns;
 }
 
 /**
- * The "Control Room" hero visual: a sample lead board and a text thread that
- * play through one inquiry from first message to booked job. Sample data only.
+ * The hero's signature moment: one sample inquiry plays through all five
+ * steps in a loop. The step path, the text thread and the lead board move
+ * together. With reduced motion, the finished state is shown and held.
  */
 export function ControlRoom() {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(0);
-  const [started, setStarted] = useState(false);
+  const [tick, setTick] = useState(0);
+  const [visible, setVisible] = useState(false);
+
+  // Pointer tilt: a response to the visitor's own movement, kept very small.
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const rotateX = useSpring(rx, { stiffness: 120, damping: 18 });
+  const rotateY = useSpring(ry, { stiffness: 120, damping: 18 });
 
   useEffect(() => {
     if (reduced) {
-      setShown(THREAD.length);
+      setTick(LAST_TICK);
       return;
     }
     const el = ref.current;
     if (!el || !("IntersectionObserver" in window)) {
-      setStarted(true);
+      setVisible(true);
       return;
     }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setStarted(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
+    const io = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)), {
+      threshold: 0.25,
+    });
     io.observe(el);
     return () => io.disconnect();
   }, [reduced]);
 
   useEffect(() => {
-    if (!started || reduced) return;
-    const timers = THREAD.map((_, i) => window.setTimeout(() => setShown(i + 1), 700 + i * 1500));
-    return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [started, reduced]);
+    if (reduced || !visible) return;
+    const delay = tick === 0 ? 900 : tick >= LAST_TICK ? HOLD_MS : TICK_MS;
+    const timer = window.setTimeout(() => setTick((t) => (t >= LAST_TICK ? 0 : t + 1)), delay);
+    return () => window.clearTimeout(timer);
+  }, [tick, visible, reduced]);
 
-  const stage = Math.max(0, shown - 1);
-  const columns = columnsFor(stage);
+  const shown = MESSAGES.filter((m) => m.at <= tick).slice(-5);
+  const columns = columnsFor(tick);
+  const progress = Math.max(0, tick - 1) / (STEPS.length - 1);
 
   return (
     <div
       ref={ref}
-      className="relative sm:pb-64 sm:pl-8 lg:pl-10"
+      className="relative [perspective:1400px] sm:pb-64 sm:pl-8 lg:pl-10"
+      onPointerMove={(event) => {
+        if (reduced || event.pointerType !== "mouse") return;
+        const box = event.currentTarget.getBoundingClientRect();
+        ry.set(((event.clientX - box.left) / box.width - 0.5) * 5);
+        rx.set(-((event.clientY - box.top) / box.height - 0.5) * 4);
+      }}
+      onPointerLeave={() => {
+        rx.set(0);
+        ry.set(0);
+      }}
       role="img"
-      aria-label="Sample product view: a detailing lead board and a text conversation that ends in a booked Saturday appointment."
+      aria-label="Sample product view: one inquiry moves through respond, answer, qualify, follow up and book, ending as a booked Saturday appointment."
     >
-      <div className="rounded-[1.75rem] bg-ink p-2.5 shadow-[0_24px_55px_-36px_rgba(11,37,69,0.4)] sm:p-3">
-        <div className="overflow-hidden rounded-[1.25rem] bg-card" aria-hidden="true">
-          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="size-2 rounded-full bg-accent" />
-              <span className="truncate text-sm font-medium">
-                Inquiries · Northside Mobile Detailing
+      <motion.div style={{ rotateX, rotateY }} className="[transform-style:preserve-3d]">
+        <div className="rounded-[1.75rem] bg-ink p-2.5 shadow-[0_30px_70px_-40px_rgba(11,37,69,0.55)] sm:p-3">
+          <div className="overflow-hidden rounded-[1.25rem] bg-card" aria-hidden="true">
+            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="relative flex size-2">
+                  {!reduced && (
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
+                  )}
+                  <span className="relative inline-flex size-2 rounded-full bg-accent" />
+                </span>
+                <span className="truncate text-sm font-medium">
+                  Inquiries · Northside Mobile Detailing
+                </span>
+              </div>
+              <span className="shrink-0 rounded-full border border-border px-2.5 py-1 font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
+                Sample data
               </span>
             </div>
-            <span className="shrink-0 rounded-full border border-border px-2.5 py-1 font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
-              Sample data
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3">
-            {columns.map((column, index) => (
-              <div
-                key={column.name}
-                className={`min-h-[11rem] bg-card p-3.5 sm:min-h-[19rem] ${index === 1 ? "hidden sm:block" : ""}`}
-              >
-                <p className="mb-2.5 font-mono text-[0.62rem] tracking-[0.12em] text-muted-foreground uppercase">
-                  {column.name} · {column.leads.length}
-                </p>
-                <div className="space-y-2">
-                  <AnimatePresence initial={false} mode="popLayout">
-                    {column.leads.map((lead) => (
-                      <motion.div
-                        key={lead.id}
-                        {...(reduced ? {} : { layoutId: `lead-${lead.id}` })}
-                        initial={reduced ? false : { opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                        className={`rounded-xl border p-2.5 text-[0.78rem] leading-snug ${lead.id === "jen" ? "border-accent bg-accent/8" : "border-border bg-background"}`}
+
+            {/* The five-step path: the same path the whole page is built around */}
+            <div className="relative border-b border-border px-4 pt-4 pb-3 sm:px-5">
+              <div className="absolute top-[1.35rem] right-6 left-6 h-px bg-border sm:right-7 sm:left-7" />
+              <motion.div
+                className="absolute top-[1.3rem] left-6 h-[2px] origin-left rounded-full bg-primary sm:left-7"
+                style={{ width: "calc(100% - 3.5rem)" }}
+                initial={false}
+                animate={{ scaleX: tick === 0 ? 0 : progress }}
+                transition={{ duration: reduced ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+              />
+              <ol className="relative grid grid-cols-5">
+                {STEPS.map((step, index) => {
+                  const state = tick - 1 > index ? "done" : tick - 1 === index ? "current" : "next";
+                  return (
+                    <li key={step} className="flex flex-col items-center gap-1.5 text-center">
+                      <motion.span
+                        className={`relative block size-3 rounded-full border-[1.5px] ${state === "current" ? "border-accent bg-accent" : state === "done" ? "border-primary bg-primary" : "border-[color-mix(in_oklab,var(--muted-foreground)_70%,var(--border))] bg-card"}`}
+                        initial={false}
+                        animate={
+                          state === "current" && !reduced ? { scale: [1, 1.35, 1] } : { scale: 1 }
+                        }
+                        transition={{ duration: 0.6 }}
                       >
-                        <span className="block font-medium">{lead.who}</span>
-                        <span className="block text-muted-foreground">{lead.what}</span>
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
+                        {state === "current" && (
+                          <span className="absolute -inset-1.5 rounded-full bg-accent/15" />
+                        )}
+                      </motion.span>
+                      <span
+                        className={`text-[0.62rem] leading-tight font-medium transition-colors duration-300 sm:text-[0.68rem] ${state === "next" ? "text-muted-foreground" : "text-foreground"}`}
+                      >
+                        {step}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
+            <div className="grid grid-cols-2 gap-px bg-border sm:grid-cols-3">
+              {columns.map((column, index) => (
+                <div
+                  key={column.name}
+                  className={`min-h-[10rem] bg-card p-3.5 sm:min-h-[15.5rem] ${index === 1 ? "hidden sm:block" : ""}`}
+                >
+                  <p className="mb-2.5 font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
+                    {column.name} · {column.leads.length}
+                  </p>
+                  <div className="space-y-2">
+                    <AnimatePresence initial={false} mode="popLayout">
+                      {column.leads.map((lead) => (
+                        <motion.div
+                          key={lead.id}
+                          {...(reduced ? {} : { layoutId: `lead-${lead.id}` })}
+                          initial={reduced ? false : { opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                          className={`rounded-xl border p-2.5 text-[0.78rem] leading-snug transition-colors duration-500 ${lead.id === "jen" ? (tick >= LAST_TICK ? "border-primary bg-primary text-primary-foreground" : "border-accent bg-accent/8") : "border-border bg-background"}`}
+                        >
+                          <span className="block font-medium">{lead.who}</span>
+                          <span
+                            className={`block ${lead.id === "jen" && tick >= LAST_TICK ? "text-primary-foreground/75" : "text-muted-foreground"}`}
+                          >
+                            {lead.what}
+                          </span>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      <div
-        className="relative mx-auto -mt-6 w-[min(17rem,88%)] rounded-[2.25rem] bg-ink p-2 shadow-[0_24px_55px_-30px_rgba(11,37,69,0.55)] sm:absolute sm:bottom-0 sm:left-0 sm:mt-0 sm:w-[16rem]"
+      <motion.div
+        style={{ rotateX, rotateY, translateZ: 40 }}
+        className="relative mx-auto -mt-6 w-[min(17rem,88%)] rounded-[2.25rem] bg-ink p-2 shadow-[0_30px_60px_-30px_rgba(11,37,69,0.6)] sm:absolute sm:bottom-0 sm:left-0 sm:mt-0 sm:w-[16.5rem]"
         aria-hidden="true"
       >
-        <div className="flex min-h-[21rem] flex-col gap-2 rounded-[1.8rem] bg-card px-3 pt-4 pb-4">
-          <p className="pb-1 text-center font-mono text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">
-            Text · 8:12 PM
-          </p>
-          {THREAD.map((message, index) => (
-            <motion.p
-              key={message.text}
-              initial={false}
-              animate={index < shown ? { opacity: 1, y: 0 } : { opacity: 0, y: reduced ? 0 : 8 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className={`max-w-[88%] rounded-2xl px-3 py-2 text-[0.75rem] leading-[1.45] ${message.from === "customer" ? "self-start bg-secondary text-foreground" : "self-end bg-primary text-primary-foreground"}`}
-            >
-              {message.text}
-            </motion.p>
-          ))}
+        <div className="flex h-[22rem] flex-col justify-end gap-2 overflow-hidden rounded-[1.8rem] bg-card px-3 pt-4 pb-4">
+          <AnimatePresence initial={false} mode="popLayout">
+            {shown.map((message) =>
+              message.from === "system" ? (
+                <motion.p
+                  key={message.id}
+                  layout={!reduced}
+                  initial={reduced ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="self-center py-0.5 font-mono text-[0.58rem] tracking-[0.1em] text-muted-foreground uppercase"
+                >
+                  {message.text}
+                </motion.p>
+              ) : (
+                <motion.p
+                  key={message.id}
+                  layout={!reduced}
+                  initial={reduced ? false : { opacity: 0, y: 10, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className={`max-w-[88%] rounded-2xl px-3 py-2 text-[0.75rem] leading-[1.45] ${message.from === "customer" ? "self-start bg-secondary text-foreground" : "self-end bg-primary text-primary-foreground"}`}
+                >
+                  {message.text}
+                </motion.p>
+              ),
+            )}
+          </AnimatePresence>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -1,20 +1,20 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 import { trackEvent } from "@/lib/analytics";
-import { SOLUTIONS } from "@/lib/offers";
 
 const NAV = [
+  { label: "The Problem", hash: "problem" },
   { label: "How It Works", hash: "how-it-works" },
-  { label: "Demo", hash: "demo" },
-  { label: "Engagement", hash: "solutions" },
-  { label: "Our Work", hash: "our-work" },
+  { label: "Dashboard", hash: "dashboard" },
+  { label: "Walkthrough", hash: "walkthrough" },
+  { label: "Why Us", hash: "why" },
   { label: "FAQ", hash: "faq" },
 ];
 
 function trackReview(location: string) {
-  trackEvent("cta_click", { cta_name: "free_website_preview", location });
+  trackEvent("cta_click", { cta_name: "book_free_demo", location });
 }
 
 export function SiteHeader() {
@@ -43,14 +43,14 @@ export function SiteHeader() {
       return;
     }
     const ids = [
-      "platform",
-      "solutions",
-      "professional-website",
-      "website-dashboard",
-      "complete-system",
+      "top",
+      "problem",
+      "system",
       "how-it-works",
-      "demo",
-      "our-work",
+      "capabilities",
+      "dashboard",
+      "walkthrough",
+      "why",
       "faq",
     ];
     const sections = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
@@ -85,44 +85,6 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <nav aria-label="Primary" className="hidden items-center gap-4 xl:flex xl:gap-6">
-          <details className="group relative">
-            <summary
-              className={`relative flex cursor-pointer list-none items-center gap-1.5 py-3 text-[0.82rem] transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden ${["solutions", "professional-website", "website-dashboard", "complete-system"].includes(activeHash) ? "text-foreground" : "text-muted-foreground"}`}
-            >
-              Solutions{" "}
-              <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" />
-              {[
-                "solutions",
-                "professional-website",
-                "website-dashboard",
-                "complete-system",
-              ].includes(activeHash) && (
-                <span
-                  className="absolute inset-x-0 -bottom-[0.05rem] h-px bg-foreground"
-                  aria-hidden="true"
-                />
-              )}
-            </summary>
-            <div className="absolute left-0 top-full w-[21rem] border border-border bg-background p-2 shadow-[0_20px_45px_-22px_rgba(11,37,69,0.3)]">
-              {SOLUTIONS.map((solution) => (
-                <Link
-                  key={solution.id}
-                  to="/"
-                  hash={solution.id}
-                  onClick={(event) => {
-                    const details = event.currentTarget.closest("details");
-                    if (details) details.open = false;
-                  }}
-                  className="block px-3 py-3 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <span className="block text-sm font-medium text-foreground">{solution.name}</span>
-                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                    {solution.navDescription}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </details>
           {NAV.map((item) => (
             <Link
               key={item.hash}
@@ -143,9 +105,9 @@ export function SiteHeader() {
           <Link
             to="/contact"
             onClick={() => trackReview("header")}
-            className="inline-flex h-10 items-center justify-center whitespace-nowrap bg-primary px-3 text-[0.64rem] font-medium text-primary-foreground transition-colors hover:bg-accent xl:px-4 xl:text-[0.72rem]"
+            className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-primary px-5 text-[0.8rem] font-medium text-primary-foreground transition-colors hover:bg-accent"
           >
-            Request a Free Website Preview
+            Book a Free Demo
           </Link>
         </nav>
         <button
@@ -165,28 +127,6 @@ export function SiteHeader() {
           className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-background pt-3 pb-7 xl:hidden"
         >
           <nav aria-label="Mobile" className="page-container flex flex-col">
-            <details className="group border-b border-border">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-base font-medium [&::-webkit-details-marker]:hidden">
-                Solutions{" "}
-                <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
-              </summary>
-              <div className="pb-2 pl-3">
-                {SOLUTIONS.map((solution) => (
-                  <Link
-                    key={solution.id}
-                    to="/"
-                    hash={solution.id}
-                    onClick={() => setOpen(false)}
-                    className="block border-l border-border px-4 py-3"
-                  >
-                    <span className="block text-sm font-medium">{solution.name}</span>
-                    <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                      {solution.navDescription}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </details>
             {NAV.map((item) => (
               <Link
                 key={item.hash}
@@ -205,9 +145,9 @@ export function SiteHeader() {
                 setOpen(false);
                 trackReview("mobile_menu");
               }}
-              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 bg-primary px-5 text-sm font-medium text-primary-foreground"
+              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground"
             >
-              Request a Free Website Preview
+              Book a Free Demo
             </Link>
           </nav>
         </div>

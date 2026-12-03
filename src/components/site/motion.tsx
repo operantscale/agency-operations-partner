@@ -1,21 +1,76 @@
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 /* ------------------------------------------------------------------ */
 /* Headline lines that rise into place on first paint (CSS only, so    */
 /* nothing is hidden before hydration). Reduced motion: shown at once. */
 /* ------------------------------------------------------------------ */
-export function LineReveal({ lines, className }: { lines: string[]; className?: string }) {
+export function LineReveal({ lines, className }: { lines: ReactNode[]; className?: string }) {
   return (
     <span className={className}>
       {lines.map((line, index) => (
-        <span key={line} className="line-reveal block overflow-hidden pb-[0.08em]">
+        <span key={index} className="line-reveal block overflow-hidden pb-[0.08em]">
           <span className="block" style={{ "--d": `${120 + index * 110}ms` } as CSSProperties}>
             {line}
           </span>
         </span>
       ))}
     </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* A word that cycles through the ways customers reach a detailer.      */
+/* Screen readers get the plain word "inquiry." instead.                */
+/* ------------------------------------------------------------------ */
+const CHANNEL_WORDS = ["inquiry.", "missed call.", "text.", "web form.", "DM."];
+
+export function ChannelWord() {
+  const reduced = useReducedMotion();
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (reduced) return;
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % CHANNEL_WORDS.length), 2200);
+    return () => window.clearInterval(timer);
+  }, [reduced]);
+
+  return (
+    <>
+      <span className="sr-only">inquiry.</span>
+      <span aria-hidden="true" className="relative inline-grid overflow-hidden align-bottom">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={CHANNEL_WORDS[index]}
+            initial={{ y: "100%", opacity: 0 }}
+            animate={{ y: "0%", opacity: 1 }}
+            exit={{ y: "-100%", opacity: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="col-start-1 row-start-1 whitespace-nowrap"
+          >
+            {CHANNEL_WORDS[index]}
+          </motion.span>
+        </AnimatePresence>
+        <span className="absolute right-[0.4em] bottom-[0.06em] left-0 h-[0.07em] overflow-hidden rounded-full bg-border">
+          {!reduced && (
+            <motion.span
+              key={`bar-${index}`}
+              className="block h-full origin-left bg-accent"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 2.2, ease: "linear" }}
+            />
+          )}
+        </span>
+      </span>
+    </>
   );
 }
 

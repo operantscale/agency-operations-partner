@@ -211,6 +211,80 @@ export function ControlRoom() {
         </div>
       </motion.div>
 
+      {/* Floating events that follow the loop */}
+      <AnimatePresence>
+        {tick >= 1 && tick < 3 && (
+          <motion.div
+            key="recovered"
+            initial={reduced ? false : { opacity: 0, y: 10, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute -top-7 right-4 z-10 hidden items-center gap-3 rounded-2xl border border-border bg-card/95 py-2.5 pr-4 pl-2.5 shadow-[0_24px_50px_-28px_rgba(11,37,69,0.5)] backdrop-blur sm:flex"
+            aria-hidden="true"
+          >
+            <span className="inline-flex size-8 items-center justify-center rounded-full bg-accent/10 text-accent">
+              <svg
+                viewBox="0 0 24 24"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
+              </svg>
+            </span>
+            <span className="text-xs leading-tight">
+              <span className="block font-medium text-foreground">Missed call recovered</span>
+              <span className="block text-muted-foreground">Text sent automatically</span>
+            </span>
+          </motion.div>
+        )}
+        {tick >= LAST_TICK && (
+          <motion.div
+            key="booked"
+            initial={reduced ? false : { opacity: 0, y: 14, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
+            className="absolute right-0 bottom-24 z-10 hidden w-[15.5rem] rounded-2xl border border-border bg-card p-4 shadow-[0_30px_60px_-30px_rgba(11,37,69,0.55)] sm:block lg:-right-4"
+            aria-hidden="true"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="size-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+              <span className="text-sm font-medium">New booking</span>
+              <span className="ml-auto font-mono text-[0.6rem] tracking-[0.1em] text-muted-foreground uppercase">
+                Now
+              </span>
+            </div>
+            <p className="mt-3 text-sm text-foreground">Jen · 2021 Tahoe</p>
+            <p className="text-xs text-muted-foreground">Full detail + pet hair · Sat 9:00 AM</p>
+            <div className="mt-3 h-1 overflow-hidden rounded-full bg-secondary">
+              <motion.div
+                className="h-full origin-left rounded-full bg-accent"
+                initial={reduced ? false : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: HOLD_MS / 1000, ease: "linear" }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <motion.div
         style={{ rotateX, rotateY, translateZ: 40 }}
         className="relative mx-auto -mt-6 w-[min(17rem,88%)] rounded-[2.25rem] bg-ink p-2 shadow-[0_30px_60px_-30px_rgba(11,37,69,0.6)] sm:absolute sm:bottom-0 sm:left-0 sm:mt-0 sm:w-[16.5rem]"

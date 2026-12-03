@@ -26,7 +26,9 @@ import { HeroEntrance, Reveal } from "@/components/site/reveal";
 import { ControlRoom } from "@/components/site/control-room";
 import { Workflow } from "@/components/site/workflow";
 import { DemoVideo } from "@/components/site/demo-video";
+import { SignalField } from "@/components/site/signal-field";
 import {
+  ChannelWord,
   InquiryTicker,
   LineReveal,
   PathPulse,
@@ -320,9 +322,9 @@ function HomePage() {
       <main>
         {/* Hero */}
         <section id="top" className="relative overflow-hidden pt-[4.5rem]">
-          <div
-            aria-hidden="true"
-            className="grid-lines pointer-events-none absolute inset-x-0 top-0 h-[38rem] [mask-image:linear-gradient(to_bottom,black,transparent)] opacity-60"
+          <SignalField
+            target={[0.72, 0.45]}
+            className="[mask-image:radial-gradient(ellipse_75%_95%_at_72%_42%,black_35%,transparent_100%)]"
           />
           <div className="page-container relative grid items-center gap-12 pt-10 pb-16 sm:pt-14 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:gap-14 lg:pt-20 lg:pb-28">
             <div className="min-w-0">
@@ -335,7 +337,9 @@ function HomePage() {
                 </div>
               </HeroEntrance>
               <h1 className="mt-7 text-[clamp(2.75rem,5.6vw,5.4rem)] leading-[0.97] font-medium tracking-[-0.055em]">
-                <LineReveal lines={["Answer every", "inquiry.", "Book more", "detailing jobs."]} />
+                <LineReveal
+                  lines={["Answer every", <ChannelWord key="w" />, "Book more", "detailing jobs."]}
+                />
               </h1>
               <HeroEntrance delay={0.16}>
                 <p className="mt-7 max-w-[36rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
@@ -687,8 +691,13 @@ function HomePage() {
         </section>
 
         {/* Closing CTA */}
-        <section className="bg-ink text-ink-foreground">
-          <div className="page-container py-20 sm:py-28">
+        <section className="relative overflow-hidden bg-ink text-ink-foreground">
+          <SignalField
+            dark
+            target={[0.86, 0.62]}
+            className="[mask-image:radial-gradient(ellipse_at_80%_60%,black,transparent_75%)]"
+          />
+          <div className="page-container relative py-20 sm:py-28">
             <Reveal>
               <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
                 <div className="w-full lg:max-w-3xl">

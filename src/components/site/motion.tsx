@@ -20,6 +20,7 @@ export function LineReveal({ lines, className }: { lines: ReactNode[]; className
           <span className="block" style={{ "--d": `${120 + index * 110}ms` } as CSSProperties}>
             {line}
           </span>
+          {/* Keeps words apart in the text content (e.g. a search engine's view of the H1). */}{" "}
         </span>
       ))}
     </span>
@@ -28,7 +29,9 @@ export function LineReveal({ lines, className }: { lines: ReactNode[]; className
 
 /* ------------------------------------------------------------------ */
 /* A word that cycles through the ways customers reach a detailer.      */
-/* Screen readers get the plain word "inquiry." instead.                */
+/* The server-rendered word is "inquiry.", so the H1 text is a clean   */
+/* sentence ("Answer every inquiry. Book more detailing jobs.") for     */
+/* search engines; it is no longer duplicated by a screen-reader copy.  */
 /* ------------------------------------------------------------------ */
 const CHANNEL_WORDS = ["inquiry.", "missed call.", "text.", "web form.", "DM."];
 
@@ -43,34 +46,34 @@ export function ChannelWord() {
   }, [reduced]);
 
   return (
-    <>
-      <span className="sr-only">inquiry.</span>
-      <span aria-hidden="true" className="relative inline-grid overflow-hidden align-bottom">
-        <AnimatePresence mode="popLayout" initial={false}>
+    <span className="relative inline-grid overflow-hidden align-bottom">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={CHANNEL_WORDS[index]}
+          initial={{ y: "100%", opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
+          exit={{ y: "-100%", opacity: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="col-start-1 row-start-1 whitespace-nowrap"
+        >
+          {CHANNEL_WORDS[index]}
+        </motion.span>
+      </AnimatePresence>
+      <span
+        aria-hidden="true"
+        className="absolute right-[0.4em] bottom-[0.06em] left-0 h-[0.07em] overflow-hidden rounded-full bg-border"
+      >
+        {!reduced && (
           <motion.span
-            key={CHANNEL_WORDS[index]}
-            initial={{ y: "100%", opacity: 0 }}
-            animate={{ y: "0%", opacity: 1 }}
-            exit={{ y: "-100%", opacity: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="col-start-1 row-start-1 whitespace-nowrap"
-          >
-            {CHANNEL_WORDS[index]}
-          </motion.span>
-        </AnimatePresence>
-        <span className="absolute right-[0.4em] bottom-[0.06em] left-0 h-[0.07em] overflow-hidden rounded-full bg-border">
-          {!reduced && (
-            <motion.span
-              key={`bar-${index}`}
-              className="block h-full origin-left bg-accent"
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 2.2, ease: "linear" }}
-            />
-          )}
-        </span>
+            key={`bar-${index}`}
+            className="block h-full origin-left bg-accent"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 2.2, ease: "linear" }}
+          />
+        )}
       </span>
-    </>
+    </span>
   );
 }
 

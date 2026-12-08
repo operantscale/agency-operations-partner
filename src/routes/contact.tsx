@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { HeroEntrance, Reveal } from "@/components/site/reveal";
 import { discoverySchema, submitDiscoveryRequest } from "@/lib/discovery.functions";
 import { trackEvent } from "@/lib/analytics";
-import { getAbsoluteImageUrl, getCanonicalUrl, siteConfig } from "@/lib/seo";
+import { getCanonicalUrl, getShareImageMeta, siteConfig } from "@/lib/seo";
 
 const TITLE = "Book a Free Demo | OperantScale";
 const DESCRIPTION =
@@ -22,12 +22,10 @@ export const Route = createFileRoute("/contact")({
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:url", content: getCanonicalUrl("/contact") },
-      { property: "og:image", content: getAbsoluteImageUrl() },
-      { property: "og:image:alt", content: siteConfig.ogImageAlt },
+      ...getShareImageMeta(),
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: TITLE },
       { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: getAbsoluteImageUrl() },
     ],
     links: [{ rel: "canonical", href: getCanonicalUrl("/contact") }],
   }),

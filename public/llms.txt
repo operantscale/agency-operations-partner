@@ -1,0 +1,17 @@
+# OperantScale
+
+> OperantScale sets up and runs a Detailing Lead Recovery & Booking System for independent auto detailing businesses: mobile detailers, detailing shops and ceramic coating studios. It replies to missed calls, texts, website forms and DMs within moments, answers common questions from the owner's approved prices and rules, collects vehicle and service details, follows up on quiet quotes, and books confirmed appointments with confirmations and reminders. It is a done-for-you service, not self-serve software.
+
+OperantScale is a new, focused team. It does not publish client results or testimonials; prospective clients see a working demo on a sample detailing business. Pricing depends on scope and is given in writing after a free demo.
+
+## Pages
+
+- [Home: the Detailing Lead Recovery & Booking System](https://operantscale.com/): the problem, how the system works in five steps (respond, answer, qualify, follow up, book), capabilities, a dashboard demo with sample data, a 44-second walkthrough video and an FAQ.
+- [Book a free demo](https://operantscale.com/contact): request a demo and workflow review.
+- [Privacy Policy](https://operantscale.com/privacy)
+- [Terms of Service](https://operantscale.com/terms)
+
+## Contact
+
+- Email: sabeeh@operantscale.com
+- Instagram: https://www.instagram.com/operantscale/

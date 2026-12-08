@@ -1,10 +1,10 @@
 export function Logo() {
   return (
     <img
-      src="/operantscale-logo.png"
+      src="/operantscale-logo.webp"
       alt="OperantScale"
-      width={863}
-      height={289}
+      width={432}
+      height={145}
       className="h-auto w-46 max-w-[72vw] object-contain object-left sm:w-54"
     />
   );

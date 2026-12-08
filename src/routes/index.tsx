@@ -38,10 +38,15 @@ import {
 } from "@/components/site/motion";
 import { trackEvent } from "@/lib/analytics";
 import {
+  ORGANIZATION_ID,
+  WEBSITE_ID,
   defaultPageDescription,
   defaultPageTitle,
   getAbsoluteImageUrl,
   getCanonicalUrl,
+  getShareImageMeta,
+  organizationDescription,
+  siteConfig,
 } from "@/lib/seo";
 
 const TITLE = defaultPageTitle;
@@ -184,6 +189,19 @@ const FAQS = [
     a: "We walk you through the system on a sample detailing business, look at how inquiries reach you today, and tell you honestly whether it fits. There's no obligation.",
   },
   {
+    q: "What is a lead recovery system for an auto detailing business?",
+    a: "It's the part of your business between the first inquiry and the booked job. Every missed call, text, website form and DM gets a reply within moments, the vehicle and service details are collected, quiet quotes get a polite follow-up, and customers book an open slot with confirmations and reminders. Booking software organizes jobs you've already won; lead recovery works on the inquiries you haven't won yet.",
+  },
+  {
+    q: "Is it for mobile detailers, detailing shops or ceramic coating studios?",
+    a: "All three, as long as you're an independent business. The questions are set up around your work: address, water and power for mobile jobs, and vehicle condition and photos for paint correction or coating quotes.",
+  },
+  {
+    q: "Do you work with detailers outside the US?",
+    a: "Yes. The system runs on your own number, calendar and tools. Phone and texting rules differ by country, so we confirm what's possible where you operate during the review, before anything is built.",
+  },
+
+  {
     q: "Will customers feel like they're talking to a robot?",
     a: "Replies are written with you, in your voice. When a customer asks for you, or the system isn't sure, the conversation is handed to you.",
   },
@@ -217,6 +235,96 @@ const FAQS = [
   },
 ] as const;
 
+const HOME_URL = getCanonicalUrl("/");
+const SERVICE_ID = `${HOME_URL}#service`;
+const VIDEO_ID = `${HOME_URL}#walkthrough-video`;
+
+/**
+ * Structured data for the home page, as one graph. Every fact here is also on the page:
+ * the service and its parts, the walkthrough video and the FAQ. The Organization node
+ * itself is emitted on every page by the root route and is referenced here by @id.
+ */
+function getHomeSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        url: HOME_URL,
+        name: siteConfig.companyName,
+        alternateName: siteConfig.alternateName,
+        description: organizationDescription,
+        inLanguage: "en",
+        publisher: { "@id": ORGANIZATION_ID },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${HOME_URL}#webpage`,
+        url: HOME_URL,
+        name: TITLE,
+        description: DESCRIPTION,
+        inLanguage: "en",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": SERVICE_ID },
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: getAbsoluteImageUrl("/demo/poster.jpg"),
+          width: 1600,
+          height: 900,
+        },
+        video: { "@id": VIDEO_ID },
+      },
+      {
+        "@type": "Service",
+        "@id": SERVICE_ID,
+        name: "Detailing Lead Recovery & Booking System",
+        serviceType: "Lead recovery and booking automation for auto detailing businesses",
+        description:
+          "A done-for-you system that replies to missed calls, texts, website forms and DMs within moments, answers common questions from the owner's approved rules, collects vehicle and service details, follows up on quiet quotes, and books confirmed appointments with reminders. OperantScale sets it up and keeps it running.",
+        provider: { "@id": ORGANIZATION_ID },
+        url: HOME_URL,
+        audience: {
+          "@type": "BusinessAudience",
+          audienceType:
+            "Independent auto detailing businesses, including mobile detailers, detailing shops and ceramic coating studios",
+        },
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "System capabilities",
+          itemListElement: CAPABILITIES.map((item) => ({
+            "@type": "Offer",
+            itemOffered: { "@type": "Service", name: item.title, description: item.body },
+          })),
+        },
+      },
+      {
+        "@type": "VideoObject",
+        "@id": VIDEO_ID,
+        name: "Product walkthrough: one missed call becomes a booked appointment",
+        description:
+          "A 44-second screen recording, with captions, of the Detailing Lead Recovery & Booking System following one sample inquiry through five steps: respond, answer, qualify, follow up and book. Sample data.",
+        thumbnailUrl: getAbsoluteImageUrl("/demo/poster.jpg"),
+        contentUrl: getAbsoluteImageUrl("/demo/walkthrough.mp4"),
+        uploadDate: "2026-12-03",
+        duration: "PT44S",
+        inLanguage: "en",
+        publisher: { "@id": ORGANIZATION_ID },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${HOME_URL}#faq`,
+        isPartOf: { "@id": `${HOME_URL}#webpage` },
+        mainEntity: FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -225,46 +333,14 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: getCanonicalUrl("/") },
-      { property: "og:image", content: getAbsoluteImageUrl() },
-      {
-        property: "og:image:alt",
-        content: "OperantScale lead recovery and booking for auto detailers",
-      },
+      { property: "og:url", content: HOME_URL },
+      ...getShareImageMeta(),
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: TITLE },
       { name: "twitter:description", content: DESCRIPTION },
-      { name: "twitter:image", content: getAbsoluteImageUrl() },
     ],
-    links: [
-      { rel: "canonical", href: getCanonicalUrl("/") },
-      { rel: "preload", as: "image", href: "/demo/poster.jpg" },
-    ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "OperantScale",
-          description: DESCRIPTION,
-          url: "https://operantscale.com",
-          publisher: { "@id": "https://operantscale.com/#organization" },
-        }),
-      },
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQS.map((f) => ({
-            "@type": "Question",
-            name: f.q,
-            acceptedAnswer: { "@type": "Answer", text: f.a },
-          })),
-        }),
-      },
-    ],
+    links: [{ rel: "canonical", href: HOME_URL }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(getHomeSchema()) }],
   }),
   component: HomePage,
 });
@@ -680,7 +756,10 @@ function HomePage() {
                     <AccordionTrigger className="py-5 text-left text-base font-medium hover:no-underline">
                       {f.q}
                     </AccordionTrigger>
-                    <AccordionContent className="max-w-2xl pb-6 text-sm leading-7 text-muted-foreground">
+                    <AccordionContent
+                      forceMount
+                      className="max-w-2xl pb-6 text-sm leading-7 text-muted-foreground"
+                    >
                       {f.a}
                     </AccordionContent>
                   </AccordionItem>
